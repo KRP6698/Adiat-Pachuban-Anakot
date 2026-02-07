@@ -1,0 +1,1 @@
+console.log('followed.js loaded')

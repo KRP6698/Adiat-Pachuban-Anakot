@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <title>ผู้ดูแลระบบ — อดีต-ปัจจุบัน-อนาคต</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script type="module" src="env.js"></script>
+  <script type="module" src="supabase.js"></script>
+  <script type="module" src="auth.js"></script>
+  <script type="module" src="theme.js"></script>
+  <script type="module" src="diagnostics.js"></script>
+  <script type="module" src="notify-inapp.js"></script>
+  <script type="module" src="notify-email.js"></script>
+  <script type="module" src="admin.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <div class="brand"><img src="assets/logo-team.svg" alt="โลโก้ทีม" /></div>
+      <ul class="menu">
+        <li><a href="index.html">หน้าแรก</a></li>
+        <li><a href="users.html">ค้นหาผู้ใช้</a></li>
+        <li><a href="followed.html">โพสต์ที่ติดตาม</a></li>
+        <li><a href="profile.html">โปรไฟล์</a></li>
+        <li><a href="admin.html">สำหรับผู้ดูแล</a></li>
+      </ul>
+      <div class="menu-actions"><button id="theme-toggle" class="btn" aria-label="สลับโหมด">🌙</button></div>
+    </nav>
+  </header>
+  <main class="container"></main>
+</body>
+</html>

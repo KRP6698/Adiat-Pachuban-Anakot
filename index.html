@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <title>อดีต-ปัจจุบัน-อนาคต</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script type="module" src="env.js"></script>
+  <script type="module" src="supabase.js"></script>
+  <script type="module" src="auth.js"></script>
+  <script type="module" src="theme.js"></script>
+  <script type="module" src="diagnostics.js"></script>
+  <script type="module" src="notify-inapp.js"></script>
+  <script type="module" src="notify-email.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <div class="brand"><img src="assets/logo-team.svg" alt="โลโก้ทีม" /></div>
+      <ul class="menu">
+        <li><a href="index.html" class="active">หน้าแรก</a></li>
+        <li><a href="users.html">ค้นหาผู้ใช้</a></li>
+        <li><a href="followed.html">โพสต์ที่ติดตาม</a></li>
+        <li><a href="profile.html">โปรไฟล์</a></li>
+        <li><a href="admin.html">สำหรับผู้ดูแล</a></li>
+      </ul>
+      <div class="menu-actions">
+        <button id="create-post-btn" class="btn primary">+ สร้างโพสต์</button>
+        <button id="theme-toggle" class="btn" aria-label="สลับโหมด">🌙</button>
+        <button id="bell-btn" class="btn">🔔<span id="notif-count"></span></button>
+        <div id="auth-area">
+          <span id="logged-in-user" class="user-chip"></span>
+          <button id="login-btn" class="btn">เข้าสู่ระบบ</button>
+          <button id="signup-btn" class="btn outline">สมัครสมาชิก</button>
+          <button id="google-btn" class="btn outline">Google</button>
+          <button id="facebook-btn" class="btn outline">Facebook</button>
+          <div class="btn-group">
+            <button id="logout-btn" class="btn danger">ออกจากระบบ</button>
+            <select id="logout-scope" class="btn" title="ขอบเขตการออกจากระบบ" style="padding:6px 8px">
+              <option value="global">ทั้งหมด</option>
+              <option value="local">เฉพาะอุปกรณ์นี้</option>
+              <option value="others">อุปกรณ์อื่นทั้งหมด</option>
+            </select>
+          </div>
+          <button id="change-pass-btn" class="btn">เปลี่ยนรหัสผ่าน</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-box">
+        <h1 class="hero-title"><span class="era past">อดีต</span> - <span class="era present">ปัจจุบัน</span> - <span class="era future">อนาคต</span></h1>
+        <p class="hero-sub">แบ่งปันประสบการณ์ พร้อมรูปภาพและเรื่องราว แบบสาธารณะ</p>
+      </div>
+    </section>
+    <section class="toolbar">
+      <input id="search-input" type="search" placeholder="ค้นหาโพสต์..." />
+      <div class="tabs">
+        <button class="tab active" data-tab="all">ทั้งหมด</button>
+        <button class="tab" data-tab="recommended">แนะนำสำหรับคุณ</button>
+        <button class="tab" data-tab="popular">ยอดนิยม</button>
+        <button class="tab" data-tab="past">อดีต</button>
+        <button class="tab" data-tab="present">ปัจจุบัน</button>
+        <button class="tab" data-tab="future">อนาคต</button>
+      </div>
+    </section>
+    <section class="tags" id="tag-filter"></section>
+    <section id="feed" class="feed"></section>
+
+    <!-- Notifications Modal -->
+    <dialog id="bell-modal" class="modal fancy">
+      <h3>การแจ้งเตือน</h3>
+      <div class="modal-body"><ul id="bell-list" class="list"></ul></div>
+      <menu><button type="button" class="btn" data-bell-close>ปิด</button></menu>
+    </dialog>
+
+    <!-- Create Post Modal -->
+    <dialog id="post-modal" class="modal fancy">
+      <form id="post-form" class="form">
+        <h3>สร้างโพสต์ใหม่</h3>
+        <div class="modal-body">
+          <label>หัวข้อ <input type="text" name="title" required /></label>
+          <label>หมวด <select name="era" required>
+            <option value="past">อดีต</option>
+            <option value="present">ปัจจุบัน</option>
+            <option value="future">อนาคต</option>
+          </select></label>
+          <label>เนื้อหา <textarea name="content" rows="4" required></textarea></label>
+          <label>รูปภาพ <input type="file" name="image" accept="image/*" /></label>
+          <label>แท็ก (คั่นด้วย , ) <input type="text" name="tags" placeholder="เช่น: ชีวิต,งาน" /></label>
+        </div>
+        <menu>
+          <button type="button" class="btn" data-cancel>ยกเลิก</button>
+          <button type="submit" class="btn primary">โพสต์</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <!-- Change Password Modal -->
+    <dialog id="password-modal" class="modal fancy">
+      <form id="password-form" class="form">
+        <h3>เปลี่ยนรหัสผ่าน</h3>
+        <div class="modal-body">
+          <label>รหัสผ่านปัจจุบัน <input type="password" name="current" required autocomplete="current-password" /></label>
+          <label>รหัสผ่านใหม่ <input type="password" name="new" required autocomplete="new-password" /></label>
+          <label>ยืนยันรหัสผ่านใหม่ <input type="password" name="confirm" required autocomplete="new-password" /></label>
+        </div>
+        <menu>
+          <button type="button" class="btn" data-pass-cancel>ยกเลิก</button>
+          <button type="submit" class="btn primary">บันทึก</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <!-- Auth Modal -->
+    <dialog id="auth-modal" class="modal fancy">
+      <div class="modal-body" style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; align-items:start;">
+        <div style="padding:16px; border-right:1px solid var(--ring);">
+          <img src="assets/logo-team.svg" alt="โลโก้ทีม" style="height:48px;">
+          <p style="color:var(--muted); margin-top:8px;">เข้าสู่ระบบเพื่อแชร์ประสบการณ์ อดีต–ปัจจุบัน–อนาคต</p>
+        </div>
+        <form id="auth-form" class="form">
+          <label>อีเมล <input type="email" name="email" required /></label>
+          <label>รหัสผ่าน <input type="password" name="password" required /></label>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" id="submit-login">เข้าสู่ระบบ</button>
+            <button type="button" class="btn primary" id="submit-signup">สมัครสมาชิก</button>
+          </div>
+          <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn outline" id="submit-reset">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
+            <button type="button" class="btn outline" id="submit-google">Google</button>
+            <button type="button" class="btn outline" id="submit-facebook">Facebook</button>
+          </div>
+          <small id="auth-error" style="color:var(--danger);"></small>
+        </form>
+      </div>
+      <menu><button type="button" class="btn" data-auth-close>ปิด</button></menu>
+    </dialog>
+
+  </main>
+  <footer class="site-footer"><small>© 2025 อดีต-ปัจจุบัน-อนาคต</small></footer>
+  <script type="module">
+    const postModal=document.getElementById('post-modal');
+    const bellModal=document.getElementById('bell-modal');
+    const passModal=document.getElementById('password-modal');
+    document.querySelector('[data-cancel]')?.addEventListener('click',()=>postModal.close());
+    document.querySelector('[data-bell-close]')?.addEventListener('click',()=>bellModal.close());
+    document.querySelector('[data-pass-cancel]')?.addEventListener('click',()=>passModal.close());
+    document.querySelector('[data-auth-close]')?.addEventListener('click',()=>document.getElementById('auth-modal').close());
+  </script>
+</body>
+</html>

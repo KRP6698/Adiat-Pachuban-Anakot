@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <title>รีเซ็ตรหัสผ่าน</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script type="module" src="env.js"></script>
+  <script type="module" src="supabase.js"></script>
+  <script type="module" src="theme.js"></script>
+  <script type="module" src="reset.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <div class="brand"><img src="assets/logo-team.svg" alt="โลโก้ทีม" /></div>
+      <div class="menu-actions"><button id="theme-toggle" class="btn" aria-label="สลับโหมด">🌙</button></div>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h2>ตั้งรหัสผ่านใหม่</h2>
+      <p class="hero-sub">กรุณาตั้งรหัสผ่านใหม่หลังจากกดลิงก์ในอีเมลรีเซ็ต</p>
+      <form id="reset-form" class="form">
+        <label>รหัสผ่านใหม่ <input type="password" name="new" required autocomplete="new-password" /></label>
+        <label>ยืนยันรหัสผ่านใหม่ <input type="password" name="confirm" required autocomplete="new-password" /></label>
+        <menu>
+          <button type="submit" class="btn primary">อัปเดตรหัสผ่าน</button>
+        </menu>
+      </form>
+      <div id="status" class="hero-sub"></div>
+    </section>
+  </main>
+</body>
+</html>
